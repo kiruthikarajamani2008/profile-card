@@ -1,0 +1,162 @@
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(
+    const MaterialApp(debugShowCheckedModeBanner: false, home: TipCalculator()),
+  );
+}
+
+class TipCalculator extends StatefulWidget {
+  const TipCalculator({super.key});
+
+  @override
+  State<TipCalculator> createState() => _TipCalculatorState();
+}
+
+class _TipCalculatorState extends State<TipCalculator> {
+  final TextEditingController billController = TextEditingController();
+
+  double tipPercentage = 10;
+  int people = 3;
+
+  double get bill => double.tryParse(billController.text) ?? 0;
+
+  double get tipAmount => bill * tipPercentage / 100;
+
+  double get totalBill => bill + tipAmount;
+
+  double get perPerson => totalBill / people;
+
+  @override
+  void dispose() {
+    billController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tip Calculator'),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Bill Amount', style: TextStyle(fontSize: 18)),
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: billController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                hintText: 'Enter bill amount',
+                prefixText: '₹ ',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) {
+                setState(() {});
+              },
+            ),
+
+            const SizedBox(height: 25),
+
+            Text(
+              'Tip Percentage: ${tipPercentage.toInt()}%',
+              style: const TextStyle(fontSize: 18),
+            ),
+
+            Slider(
+              value: tipPercentage,
+              min: 0,
+              max: 30,
+              divisions: 30,
+              activeColor: Colors.deepPurple,
+              onChanged: (value) {
+                setState(() {
+                  tipPercentage = value;
+                });
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            const Text('Number of People', style: TextStyle(fontSize: 18)),
+
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () {
+                    if (people > 1) {
+                      setState(() {
+                        people--;
+                      });
+                    }
+                  },
+                  icon: const Icon(Icons.remove_circle),
+                ),
+
+                Text('$people', style: const TextStyle(fontSize: 20)),
+
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      people++;
+                    });
+                  },
+                  icon: const Icon(Icons.add_circle),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 25),
+
+            const Divider(),
+
+            const Text(
+              'Bill Summary',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 15),
+
+            Text('Tip Amount: ₹${tipAmount.toStringAsFixed(2)}'),
+            Text('Total Bill: ₹${totalBill.toStringAsFixed(2)}'),
+
+            const SizedBox(height: 15),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.deepPurple.shade100,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Amount Per Person',
+                    style: TextStyle(fontSize: 18),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '₹${perPerson.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.deepPurple,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
