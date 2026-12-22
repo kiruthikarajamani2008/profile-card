@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: const TodoPage(),
+    );
+  }
+}
+
+class Task {
+  int id;
+  String title;
+  bool isCompleted;
+
+  Task(this.id, this.title, this.isCompleted);
+}
+
+class TodoPage extends StatefulWidget {
+  const TodoPage({super.key});
+
+  @override
+  State<TodoPage> createState() => _TodoPageState();
+}
+
+class _TodoPageState extends State<TodoPage> {
+  final TextEditingController controller = TextEditingController();
+
+  List<Task> tasks = [];
+  int nextId = 0;
+
+  void addTask() {
+    if (controller.text.trim().isEmpty) return;
+
+    setState(() {
+      tasks.add(Task(nextId++, controller.text.trim(), false));
+      controller.clear();
+    });
+  }
+
+  void deleteTask(int id) {
+    setState(() {
+      tasks.removeWhere((task) => task.id == id);
+    });
+  }
+
+  void completeTask(Task task, bool value) {
+    setState(() {
+      task.isCompleted = value;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int remaining = tasks.where((task) => !task.isCompleted).length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My To-Do List'),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+
+        child: Column(
+          children: [
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                hintText: 'Enter your task',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: addTask,
+                ),
+              ),
+              onSubmitted: (_) => addTask(),
+            ),
+
+            const SizedBox(height: 15),
+
+            Text(
+              'Remaining Tasks: $remaining',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 10),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: tasks.length,
+
+                itemBuilder: (context, index) {
+                  Task task = tasks[index];
+
+                  return Dismissible(
+                    key: ValueKey(task.id),
+
+                    onDismissed: (_) {
+                      deleteTask(task.id);
+                    },
+
+                    background: Container(
+                      color: Colors.red,
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.all(15),
+                      child: const Icon(Icons.delete, color: Colors.white),
+                    ),
+
+                    child: Card(
+                      child: CheckboxListTile(
+                        title: Text(
+                          task.title,
+                          style: TextStyle(
+                            decoration: task.isCompleted
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+
+                        value: task.isCompleted,
+
+                        onChanged: (value) {
+                          completeTask(task, value!);
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
